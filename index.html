@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App</title>
+<style>
+body {
+  font-family: Arial;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg,#667eea,#764ba2);
+  color: #fff;
+}
+.quiz-container {
+  background: #fff;
+  color: #333;
+  padding: 20px;
+  border-radius: 12px;
+  width: 400px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  animation: fadeIn 0.5s ease-in-out;
+}
+@keyframes fadeIn {
+  from {opacity:0; transform: translateY(20px);} 
+  to {opacity:1; transform: translateY(0);} 
+}
+.option {
+  background: #eee;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.option:hover { background:#ddd; }
+.correct { background: #4caf50 !important; color:#fff; }
+.wrong { background: #f44336 !important; color:#fff; }
+#nextBtn {
+  margin-top: 10px;
+  padding: 10px;
+  width: 100%;
+  border: none;
+  background: #667eea;
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.progress {
+  height: 10px;
+  background: #ddd;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.progress-bar {
+  height: 100%;
+  background: #667eea;
+  width: 0%;
+}
+#timer { font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+<div id="timer">Time: 15</div>
+<h2 id="question">Question</h2>
+<div id="options"></div>
+<button id="nextBtn">Next</button>
+<p id="score"></p>
+</div>
+<script>
+const quizData = [
+  {question: "What does HTML stand for?", options: ["Hyper Text Markup Language","High Text Machine Language","Hyperlinks and Text Markup Language","None"], answer: 0},
+  {question: "Which language is used for styling?", options: ["HTML","JQuery","CSS","XML"], answer: 2},
+  {question: "Which is a JavaScript framework?", options: ["Django","React","Laravel","Flask"], answer: 1},
+  {question: "Which tag is used for JS?", options: ["<script>","<js>","<javascript>","<code>"], answer: 0}
+];
+let current = 0;
+let score = 0;
+let time = 15;
+let timer;
+
+function loadQuestion() {
+  resetState();
+  startTimer();
+  const q = quizData[current];
+  document.getElementById("question").innerText = q.question;
+  const optionsDiv = document.getElementById("options");
+  q.options.forEach((opt, index) => {
+    const btn = document.createElement("div");
+    btn.innerText = opt;
+    btn.classList.add("option");
+    btn.onclick = () => selectAnswer(btn, index);
+    optionsDiv.appendChild(btn);
+  });
+  updateProgress();
+}
+
+function resetState() {
+  clearInterval(timer);
+  time = 15;
+  document.getElementById("timer").innerText = "Time: " + time;
+  document.getElementById("options").innerHTML = "";
+}
+
+function startTimer() {
+  timer = setInterval(() => {
+    time--;
+    document.getElementById("timer").innerText = "Time: " + time;
+    if(time === 0) {
+      clearInterval(timer);
+      showCorrect();
+    }
+  },1000);
+}
+
+function selectAnswer(btn, index) {
+  clearInterval(timer);
+  const correct = quizData[current].answer;
+  if(index === correct) {
+    btn.classList.add("correct");
+    score++;
+  } else {
+    btn.classList.add("wrong");
+    document.getElementById("options").children[correct].classList.add("correct");
+  }
+}
+
+function showCorrect() {
+  const correct = quizData[current].answer;
+  document.getElementById("options").children[correct].classList.add("correct");
+}
+
+document.getElementById("nextBtn").onclick = () => {
+  current++;
+  if(current < quizData.length) {
+    loadQuestion();
+  } else {
+    showScore();
+  }
+};
+
+function updateProgress() {
+  const percent = ((current+1)/quizData.length)*100;
+  document.getElementById("progressBar").style.width = percent + "%";
+}
+
+function showScore() {
+  document.querySelector(".quiz-container").innerHTML = `<h2>Your Score: ${score}/${quizData.length}</h2>`;
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
